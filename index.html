@@ -1,0 +1,559 @@
+<!-- index.html -->
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Sistema de Gestión de Pollería</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #000, #222);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        
+        .login-box {
+            background: #111;
+            padding: 40px;
+            width: 350px;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            animation: fadeIn 1s ease-in-out;
+        }
+        
+        .login-box h2 {
+            color: #ffcc00;
+            margin-bottom: 20px;
+            font-weight: 600;
+            font-size: 1.8rem;
+        }
+        
+        .login-box input {
+            width: 90%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 6px;
+            border: 1px solid #444;
+            font-size: 1em;
+            background: #222;
+            color: #fff;
+            outline: none;
+            transition: border 0.3s ease;
+        }
+        
+        .login-box input:focus {
+            border: 1px solid #ffcc00;
+        }
+        
+        .login-box button {
+            background: linear-gradient(90deg, #ffcc00 0%, #e6b800 100%);
+            color: #222;
+            padding: 12px 0;
+            width: 100%;
+            border: none;
+            border-radius: 6px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            transition: background 0.3s ease, transform 0.2s;
+        }
+        
+        .login-box button:hover {
+            background: linear-gradient(90deg, #e6b800 0%, #ffcc00 100%);
+            transform: scale(1.05);
+        }
+        
+        .error {
+            color: #ff6666;
+            font-size: 0.95em;
+            margin-bottom: 10px;
+            display: none;
+        }
+        
+        .container {
+            margin: 50px auto;
+            background: #222;
+            padding: 40px 20px;
+            border-radius: 16px;
+            width: 95%;
+            max-width: 540px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            display: none;
+        }
+        
+        .container img {
+            width: 150px;
+            height: auto;
+            margin: 20px auto;
+            display: block;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+        }
+        
+        h1 {
+            color: #ffcc00;
+            margin-bottom: 20px;
+            font-size: 2.2em;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        
+        .menu-btn {
+            display: block;
+            width: 92%;
+            margin: 22px auto;
+            padding: 20px;
+            font-size: 1.15em;
+            background: #444;
+            color: #fff;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            transition: background 0.3s, transform 0.2s;
+        }
+        
+        .menu-btn:hover {
+            background: #555;
+            transform: scale(1.04);
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        /* Modal para ver facturas */
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: #fff;
+            color: #333;
+            padding: 20px;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.5);
+        }
+        
+        .modal-content h2 {
+            margin-top: 0;
+            color: #273c75;
+        }
+        
+        .modal-content table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .modal-content th,
+        .modal-content td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        .modal-content th {
+            background: #273c75;
+            color: #fff;
+        }
+        
+        .close-btn {
+            background: #e74c3c;
+            color: #fff;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            margin-top: 20px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .close-btn:hover {
+            background: #c0392b;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Login -->
+    <div class="login-box" id="loginBox">
+        <h2>Iniciar Sesión</h2>
+        <div id="errorMsg" class="error">Usuario o contraseña incorrectos</div>
+        <input type="text" id="username" placeholder="Usuario" required>
+        <input type="password" id="password" placeholder="Contraseña" required>
+        <button onclick="login()">Ingresar</button>
+    </div>
+
+    <!-- Menú principal -->
+    <div class="container" id="mainMenu">
+        <img src="registradora.jpg" alt="Caja Registradora">
+        <h1>Sistema de Gestión de Pollería</h1>
+        <a href="ventas.html" class="menu-btn"><i class="fas fa-shopping-cart"></i> Ir a Ventas</a>
+        <a href="inventario.html" class="menu-btn">Ir a Inventario</a>
+        <a href="historial.html" class="menu-btn">Ver Historial de Ventas</a>
+        <button class="menu-btn" onclick="window.location.href='ver_facturas.html'">Ver Facturas</button>
+        <a href="deber.html" class="menu-btn">Ir a Deudas</a>
+    </div>
+
+    <!-- Modal para ver facturas -->
+    <div class="modal" id="facturasModal">
+        <div class="modal-content">
+            <h2>Facturas Generadas</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>N° Factura</th>
+                        <th>Cliente</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="facturasTableBody">
+                    <!-- Facturas se cargarán aquí -->
+                </tbody>
+            </table>
+            <button class="close-btn" onclick="cerrarModal()">Cerrar</button>
+        </div>
+    </div>
+
+    <!-- Historial de Ventas -->
+    <div class="container" id="historialVentas" style="display:none;">
+        <h1>Historial de Ventas</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio Unitario</th>
+                    <th>Total</th>
+                    <th>Método de Pago</th>
+                    <th>Cliente</th>
+                    <th>Observaciones</th>
+                </tr>
+            </thead>
+            <tbody id="ventasTableBody">
+                <!-- Ventas se cargarán aquí -->
+            </tbody>
+        </table>
+        <h2 id="totales"></h2>
+        <h3 id="analisis"></h3>
+        <button class="btn btn-pdf" onclick="exportarPDF()">Descargar PDF</button>
+        <button class="btn" onclick="exportarCSV()">Exportar a Excel</button>
+    </div>
+
+    <!-- Inventario -->
+    <div class="container" id="inventarioContainer" style="display:none;">
+        <h1>Inventario</h1>
+        <!-- El contenido del inventario se cargará aquí desde el backend -->
+    </div>
+
+    <!-- Contenedor para el inventario -->
+    <div id="inventarioContainer"></div>
+
+    <script>
+        const USERNAME = "Polleria Aguilar";
+        const PASSWORD = "1234";
+
+        function login() {
+            const user = document.getElementById('username').value.trim();
+            const pass = document.getElementById('password').value.trim();
+            const errorMsg = document.getElementById('errorMsg');
+
+            if (user === USERNAME && pass === PASSWORD) {
+                document.getElementById('loginBox').style.display = 'none';
+                document.getElementById('mainMenu').style.display = 'block';
+            } else {
+                errorMsg.style.display = 'block';
+            }
+        }
+
+        document.getElementById('username').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') document.getElementById('password').focus();
+        });
+
+        document.getElementById('password').addEventListener('keydown', function(e) {
+            if (e.key === 'Enter') login();
+        });
+
+        function verFacturas() {
+            const facturas = JSON.parse(localStorage.getItem('facturas')) || [];
+            const tbody = document.getElementById('facturasTableBody');
+            tbody.innerHTML = '';
+
+            if (facturas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="3">No hay facturas registradas</td></tr>';
+            } else {
+                facturas.forEach(factura => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${factura.numero}</td>
+                            <td>${factura.cliente}</td>
+                            <td>${factura.total.toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+            }
+
+            document.getElementById('facturasModal').style.display = 'flex';
+        }
+
+        function cerrarModal() {
+            document.getElementById('facturasModal').style.display = 'none';
+        }
+
+        // Código para Historial de Ventas
+        const ventas = [{
+            fecha: "05/12/2025 14:30",
+            producto: "Pollo Entero",
+            cantidad: 3,
+            precioUnitario: 25.0,
+            total: 75.0,
+            metodoPago: "Efectivo",
+            cliente: "Juan Pérez",
+            observaciones: "Sin promociones"
+        }, {
+            fecha: "05/12/2025 16:00",
+            producto: "Alitas",
+            cantidad: 10,
+            precioUnitario: 5.0,
+            total: 50.0,
+            metodoPago: "Tarjeta",
+            cliente: "María López",
+            observaciones: "Promoción 2x1"
+        }, {
+            fecha: "05/12/2025 18:15",
+            producto: "Bebidas",
+            cantidad: 5,
+            precioUnitario: 2.0,
+            total: 10.0,
+            metodoPago: "Transferencia",
+            cliente: "Carlos García",
+            observaciones: "Pedido especial"
+        }];
+
+        function cargarVentas() {
+            const historial = JSON.parse(localStorage.getItem('historialVentas')) || [];
+            const tbody = document.getElementById("ventasTableBody");
+            tbody.innerHTML = "";
+
+            let totalDiario = 0;
+            historial.forEach((venta) => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${venta.fecha}</td>
+                        <td>${venta.producto}</td>
+                        <td>${venta.cantidad}</td>
+                        <td>${venta.precioUnitario.toFixed(2)}</td>
+                        <td>${venta.total.toFixed(2)}</td>
+                        <td>${venta.metodoPago}</td>
+                        <td>${venta.cliente || "N/A"}</td>
+                        <td>${venta.observaciones || "N/A"}</td>
+                    </tr>
+                `;
+                totalDiario += venta.total;
+            });
+
+            document.getElementById("totales").textContent = `Total Diario: AR$${totalDiario.toFixed(2)}`;
+            analizarVentas();
+        }
+
+        function analizarVentas() {
+            const productosVendidos = {};
+            const horarios = {};
+
+            ventas.forEach((venta) => {
+                productosVendidos[venta.producto] = (productosVendidos[venta.producto] || 0) + venta.cantidad;
+
+                // Extraer la hora de la fecha con validación
+                const fechaHora = venta.fecha.split(" ");
+                const hora = fechaHora.length > 1 ? fechaHora[1].split(":")[0] : "Desconocido";
+                horarios[hora] = (horarios[hora] || 0) + venta.total;
+            });
+
+            const productoMasVendido = Object.keys(productosVendidos).reduce((a, b) =>
+                productosVendidos[a] > productosVendidos[b] ? a : b
+            );
+
+            const horarioMayorVenta = Object.keys(horarios).reduce((a, b) =>
+                horarios[a] > horarios[b] ? a : b
+            );
+
+            document.getElementById("analisis").innerHTML = `
+                Producto más vendido: ${productoMasVendido}<br>
+                Horario de mayor venta: ${horarioMayorVenta || "Desconocido"}<br>
+                Tendencia: ${ventas.length > 5 ? "Ventas en aumento" : "Ventas estables"}
+            `;
+        }
+
+        function exportarPDF() {
+            try {
+                const {
+                    jsPDF
+                } = window.jspdf;
+                const doc = new jsPDF();
+
+                // Título del PDF
+                doc.setFontSize(16);
+                doc.text("Historial de Ventas", 10, 10);
+
+                // Contenido del PDF
+                let y = 20;
+                ventas.forEach((venta) => {
+                    doc.setFontSize(12);
+                    doc.text(
+                        `${venta.fecha} - ${venta.producto} - ${venta.cantidad} - AR$${venta.total.toFixed(2)}`,
+                        10,
+                        y
+                    );
+                    y += 10;
+                });
+
+                // Guardar el archivo PDF
+                doc.save("historial_ventas.pdf");
+            } catch (error) {
+                console.error("Error al generar el PDF:", error);
+                alert("Ocurrió un error al generar el archivo PDF. Por favor, inténtalo nuevamente.");
+            }
+        }
+
+        function exportarCSV() {
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "Fecha,Producto,Cantidad,Precio Unitario,Total,Método de Pago,Cliente,Observaciones\n";
+            ventas.forEach((venta) => {
+                csvContent += `${venta.fecha},${venta.producto},${venta.cantidad},${venta.precioUnitario},${venta.total},${venta.metodoPago},${venta.cliente || "N/A"},${venta.observaciones || "N/A"}\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", "historial_ventas.csv");
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function registrarVentaEnHistorial(venta) {
+            const historial = JSON.parse(localStorage.getItem('historialVentas')) || [];
+            historial.push(venta);
+            localStorage.setItem('historialVentas', JSON.stringify(historial));
+        }
+
+        function pagar() {
+            // Datos de la venta (reemplazar con los datos reales del formulario o la interfaz)
+            const venta = {
+                fecha: new Date().toLocaleString(), // Fecha y hora actual
+                producto: "Pollo Entero", // Reemplazar con el producto seleccionado
+                cantidad: 3, // Reemplazar con la cantidad seleccionada
+                precioUnitario: 25.0, // Reemplazar con el precio unitario
+                total: 75.0, // Reemplazar con el total calculado
+                metodoPago: "Efectivo", // Reemplazar con el método de pago seleccionado
+                cliente: "Juan Pérez", // Reemplazar con el cliente ingresado
+                observaciones: "Sin promociones" // Reemplazar con observaciones adicionales
+            };
+
+            // Validar los datos de la venta
+            if (!venta.producto || venta.cantidad <= 0 || venta.precioUnitario <= 0 || venta.total <= 0) {
+                alert("Por favor, ingrese datos válidos para la venta.");
+                return;
+            }
+
+            // Registrar la venta en el historial
+            registrarVentaEnHistorial(venta);
+
+            // Actualizar la tabla del historial de ventas
+            cargarVentas();
+
+            // Mostrar mensaje de éxito
+            alert("Venta registrada con éxito.");
+        }
+
+        // Obtener el inventario desde el backend
+        async function cargarInventario() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/inventario');
+                const inventario = await response.json();
+
+                const inventarioContainer = document.getElementById('inventarioContainer');
+                inventarioContainer.innerHTML = ''; // Limpiar contenido previo
+
+                inventario.forEach(item => {
+                    inventarioContainer.innerHTML += `
+                        <div>
+                            <h3>${item.Nombre}</h3>
+                            <p>Precio: AR$${item.Precio.toFixed(2)}</p>
+                            <p>Cantidad: ${item.Cantidad}</p>
+                        </div>
+                    `;
+                });
+            } catch (error) {
+                console.error('Error al cargar el inventario:', error);
+            }
+        }
+
+        // Obtener el historial desde el backend
+        async function cargarHistorial() {
+            try {
+                const response = await fetch('http://127.0.0.1:5000/api/historial');
+                const historial = await response.json();
+
+                const historialContainer = document.getElementById('historialVentas');
+                const tbody = document.getElementById('ventasTableBody');
+                tbody.innerHTML = ''; // Limpiar contenido previo
+
+                historial.forEach(item => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${item.Fecha}</td>
+                            <td>${item.Accion}</td>
+                            <td>${item.Detalles}</td>
+                        </tr>
+                    `;
+                });
+            } catch (error) {
+                console.error('Error al cargar el historial:', error);
+            }
+        }
+
+        // Llamar a la función al cargar la página
+        document.addEventListener('DOMContentLoaded', cargarInventario);
+        document.addEventListener('DOMContentLoaded', cargarHistorial);
+
+        cargarVentas();
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.4.0/jspdf.umd.min.js"></script>
+</body>
+
+</html>
